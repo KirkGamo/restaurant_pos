@@ -71,6 +71,7 @@ export default function App() {
             order={order}
             menu={ctx.menu}
             currency={ctx.settings.currency}
+            printKot={ctx.settings.print_kot_on_fire}
             onOrderChange={setOrder}
             onDone={backToFloor}
             onError={setError}

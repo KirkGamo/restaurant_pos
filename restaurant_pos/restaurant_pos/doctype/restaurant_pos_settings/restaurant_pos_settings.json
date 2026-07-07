@@ -9,7 +9,8 @@
   "column_break_a",
   "pos_profile",
   "taxes_and_charges",
-  "update_stock"
+  "update_stock",
+  "print_kot_on_fire"
  ],
  "fields": [
   {
@@ -51,6 +52,13 @@
    "label": "Update Stock",
    "default": "1",
    "depends_on": "eval:doc.invoice_mode=='Sales Invoice'"
+  },
+  {
+   "default": "0",
+   "description": "Open the browser print dialog with the KOT Thermal format for each ticket fired.",
+   "fieldname": "print_kot_on_fire",
+   "fieldtype": "Check",
+   "label": "Print KOT on Fire"
   }
  ],
  "index_web_pages_for_search": 0,

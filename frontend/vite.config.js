@@ -33,6 +33,7 @@ export default defineConfig(({ command }) => ({
         "/assets": frappe,
         "/files": frappe,
         "/login": frappe,
+        "/printview": frappe,
         "/socket.io": { target: "http://localhost:9001", ws: true },
       };
     })(),

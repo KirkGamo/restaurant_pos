@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { api } from "../api.js";
 
-export default function OrderView({ order, menu, currency, onOrderChange, onDone, onError }) {
+export default function OrderView({ order, menu, currency, printKot, onOrderChange, onDone, onError }) {
   // fired lines are locked; pending lines are the editable cart
   const fired = order.items.filter((r) => r.kot_status !== "Pending");
   const [cart, setCart] = useState(
@@ -46,7 +46,8 @@ export default function OrderView({ order, menu, currency, onOrderChange, onDone
   const fire = () =>
     run(async () => {
       await persistCart();
-      const { order: updated } = await api.fireKot(order.name);
+      const { order: updated, tickets } = await api.fireKot(order.name);
+      if (printKot) tickets.forEach(printTicket);
       onOrderChange(updated);
       setCart([]);
     });
@@ -179,6 +180,17 @@ const QtyBtn = ({ label, onClick }) => (
     {label}
   </button>
 );
+
+function printTicket(name) {
+  const params = new URLSearchParams({
+    doctype: "KOT Ticket",
+    name,
+    format: "KOT Thermal",
+    no_letterhead: "1",
+    trigger_print: "1",
+  });
+  window.open(`/printview?${params}`, "_blank", "width=420,height=600");
+}
 
 function PayModal({ total, fmt, busy, onClose, onConfirm }) {
   const [mode, setMode] = useState("Cash");
