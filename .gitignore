@@ -1,0 +1,15 @@
+# python
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# node / vite
+frontend/node_modules/
+frontend/.vite/
+
+# built SPA (built on deploy, not committed)
+restaurant_pos/public/frontend/
+
+# bench artifacts if you ever develop in-place
+*.egg-info/
+.env

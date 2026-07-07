@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101418;        /* app background — smoked charcoal */
+  --color-panel: #1a2027;      /* raised surfaces */
+  --color-line: #2b333d;       /* hairline borders */
+  --color-paper: #e8e4da;      /* primary text — ticket-paper white */
+  --color-dim: #8b94a0;        /* secondary text */
+  --color-flame: #f0a030;      /* accent — pass-lamp amber */
+  --color-free: #3f9e6e;       /* table available */
+  --color-busy: #d1633c;       /* table occupied */
+  --color-hold: #6b7fd7;       /* reserved / billed */
+  --font-num: "SF Mono", "Cascadia Mono", ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-ink text-paper antialiased select-none;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* generous tap targets everywhere */
+button { min-height: 44px; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--color-flame); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
