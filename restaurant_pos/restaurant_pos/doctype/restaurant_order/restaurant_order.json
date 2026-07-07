@@ -10,8 +10,10 @@
   "column_break_a",
   "status",
   "customer",
+  "shift",
   "section_items",
   "items",
+  "payments",
   "section_totals",
   "net_total",
   "column_break_b",
@@ -66,6 +68,13 @@
    "options": "Customer"
   },
   {
+   "fieldname": "shift",
+   "fieldtype": "Link",
+   "label": "Shift",
+   "options": "POS Shift",
+   "read_only": 1
+  },
+  {
    "fieldname": "section_items",
    "fieldtype": "Section Break",
    "label": "Items"
@@ -75,6 +84,12 @@
    "fieldtype": "Table",
    "label": "Items",
    "options": "Restaurant Order Item"
+  },
+  {
+   "fieldname": "payments",
+   "fieldtype": "Table",
+   "label": "Payments",
+   "options": "Restaurant Order Payment"
   },
   {
    "fieldname": "section_totals",

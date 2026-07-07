@@ -38,4 +38,7 @@ export const api = {
     call("update_kot_item", { ticket, row_name, status }),
   settle: (order, payments) => call("settle_order", { order, payments }),
   cancelOrder: (order) => call("cancel_order", { order }),
+  currentShift: () => call("get_current_shift"),
+  openShift: (opening_cash) => call("open_shift", { opening_cash }),
+  closeShift: (counted_cash, notes) => call("close_shift", { counted_cash, notes }),
 };

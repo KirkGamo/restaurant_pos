@@ -64,10 +64,16 @@ class RestaurantOrder(Document):
 
 	@frappe.whitelist()
 	def settle(self, payments: list[dict]) -> str | None:
+		from restaurant_pos.restaurant_pos.doctype.pos_shift.pos_shift import get_open_shift
+
 		if self.status in ("Paid", "Cancelled"):
 			frappe.throw(_("Order is already closed."))
 		if not self.items:
 			frappe.throw(_("Cannot settle an empty order."))
+
+		shift = get_open_shift()
+		if not shift:
+			frappe.throw(_("Open a shift before settling orders."))
 
 		paid = sum(flt(p.get("amount")) for p in payments or [])
 		if paid < flt(self.grand_total):
@@ -82,6 +88,13 @@ class RestaurantOrder(Document):
 			invoice_name = self._make_invoice("Sales Invoice", settings, payments)
 		elif settings.invoice_mode == "POS Invoice":
 			invoice_name = self._make_invoice("POS Invoice", settings, payments)
+
+		self.shift = shift
+		self.payments = []
+		for p in payments or []:
+			self.append(
+				"payments", {"mode_of_payment": p["mode_of_payment"], "amount": flt(p["amount"])}
+			)
 
 		self.status = "Paid"
 		self.save()

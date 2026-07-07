@@ -216,3 +216,32 @@ def get_pos_context():
 		},
 		"user": frappe.session.user,
 	}
+
+
+@frappe.whitelist()
+def get_current_shift():
+	from restaurant_pos.restaurant_pos.doctype.pos_shift.pos_shift import get_open_shift
+
+	name = get_open_shift()
+	return frappe.get_doc("POS Shift", name).as_dict() if name else None
+
+
+@frappe.whitelist()
+def open_shift(opening_cash):
+	shift = frappe.new_doc("POS Shift")
+	shift.opening_cash = flt(opening_cash)
+	shift.insert()
+	frappe.db.commit()
+	return shift.as_dict()
+
+
+@frappe.whitelist()
+def close_shift(counted_cash, notes: str | None = None):
+	from restaurant_pos.restaurant_pos.doctype.pos_shift.pos_shift import get_open_shift
+
+	name = get_open_shift()
+	if not name:
+		frappe.throw(_("No open shift to close."))
+	result = frappe.get_doc("POS Shift", name).close(flt(counted_cash), notes)
+	frappe.db.commit()
+	return result

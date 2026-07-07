@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import FloorView from "./views/FloorView.jsx";
 import OrderView from "./views/OrderView.jsx";
 import KitchenView from "./views/KitchenView.jsx";
+import ShiftBar from "./components/ShiftBar.jsx"; 
 
 export default function App() {
   const [ctx, setCtx] = useState(null);
@@ -46,6 +47,7 @@ export default function App() {
       <header className="flex items-center gap-3 border-b border-line bg-panel px-4 py-2">
         <span className="text-flame text-lg font-bold tracking-tight">POS</span>
         <span className="text-dim text-sm">{window.pos_user}</span>
+        <ShiftBar onError={setError} />
         <nav className="ml-auto flex gap-1">
           <Tab active={view !== "kitchen"} onClick={backToFloor} label="Front of house" />
           <Tab active={view === "kitchen"} onClick={() => setView("kitchen")} label="Kitchen" />
