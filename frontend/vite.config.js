@@ -4,9 +4,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 // Builds into the Frappe app's public folder with FIXED filenames so
 // www/restaurant-pos.html can reference them without a manifest step.
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
-  base: "/assets/restaurant_pos/frontend/",
+  base: command === "build" ? "/assets/restaurant_pos/frontend/" : "/",
   build: {
     outDir: "../restaurant_pos/public/frontend",
     emptyOutDir: true,
@@ -22,10 +22,19 @@ export default defineConfig({
   },
   server: {
     port: 8080,
-    proxy: {
-      "/api": { target: "http://localhost:8000", changeOrigin: true },
-      "/assets": { target: "http://localhost:8000", changeOrigin: true },
-      "/socket.io": { target: "http://localhost:9000", ws: true },
-    },
+    proxy: (() => {
+      const frappe = {
+        target: "http://localhost:8002",
+        changeOrigin: true,
+        headers: { Host: "qgc-erp.localhost" },
+      };
+      return {
+        "/api": frappe,
+        "/assets": frappe,
+        "/files": frappe,
+        "/login": frappe,
+        "/socket.io": { target: "http://localhost:9001", ws: true },
+      };
+    })(),
   },
-});
+}));

@@ -172,3 +172,47 @@ def cancel_order(order: str):
 	doc.cancel_order()
 	frappe.db.commit()
 	return doc.as_dict()
+
+
+@frappe.whitelist()
+def get_pos_context():
+	"""Everything the SPA needs on boot: floors, tables, menu, settings."""
+	if frappe.session.user == "Guest":
+		frappe.throw(_("Please log in to use the POS."), frappe.AuthenticationError)
+
+	settings = frappe.get_cached_doc("Restaurant POS Settings")
+
+	floors = frappe.get_all("Restaurant Floor", fields=["name", "floor_name"], order_by="floor_name")
+
+	tables = frappe.get_all(
+		"Restaurant Table",
+		fields=["name", "table_number", "floor", "seats", "status", "current_order"],
+		order_by="table_number",
+	)
+
+	menu_items = []
+	menu_name = frappe.db.get_value("Restaurant Menu", {"enabled": 1}, "name")
+	if menu_name:
+		menu = frappe.get_cached_doc("Restaurant Menu", menu_name)
+		menu_items = [
+			{
+				"item_code": row.item,
+				"item_name": row.item_name,
+				"rate": row.rate,
+				"course": row.course,
+				"kitchen_station": row.kitchen_station,
+			}
+			for row in menu.items
+			if row.available
+		]
+
+	return {
+		"floors": floors,
+		"tables": tables,
+		"menu": menu_items,
+		"settings": {
+			"currency": frappe.defaults.get_global_default("currency"),
+			"invoice_mode": settings.invoice_mode,
+		},
+		"user": frappe.session.user,
+	}
