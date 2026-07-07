@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
+import { Badge } from "../components/ui/badge.jsx";
+import { Button } from "../components/ui/button.jsx";
+import { Card, CardContent, CardHeader } from "../components/ui/card.jsx";
 
 const POLL_MS = 30000; // safety net; realtime events drive updates
 
@@ -30,51 +33,51 @@ export default function KitchenView({ rt, onError }) {
   };
 
   if (!tickets.length)
-    return <div className="flex h-full items-center justify-center text-dim">No open tickets. All quiet on the pass.</div>;
+    return (
+      <div className="flex h-full items-center justify-center text-muted-foreground">
+        No open tickets. All quiet on the pass.
+      </div>
+    );
 
   return (
     <div className="grid h-full auto-rows-min grid-cols-1 gap-3 overflow-y-auto p-4 sm:grid-cols-2 xl:grid-cols-4">
       {tickets.map((t) => (
-        <div key={t.name} className="rounded-xl border border-line bg-panel">
-          <div className="flex items-baseline justify-between border-b border-line px-3 py-2">
+        <Card key={t.name}>
+          <CardHeader className="justify-between">
             <span className="font-semibold">Table {t.table?.replace("TBL-", "")}</span>
-            <span className="num text-xs text-dim">{t.name}</span>
-          </div>
-          <div className="px-3 py-1">
+            <span className="num text-xs text-muted-foreground">{t.name}</span>
+          </CardHeader>
+          <CardContent className="py-1">
             {t.items.map((r) => (
-              <div key={r.name} className="flex items-center gap-2 border-b border-line/40 py-2 last:border-0">
-                <span className="num text-flame">×{r.qty}</span>
+              <div key={r.name} className="flex items-center gap-2 border-b border-border/60 py-2 last:border-0">
+                <span className="num font-semibold text-primary">×{r.qty}</span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm">{r.item_name}</div>
-                  {r.notes && <div className="truncate text-xs text-dim">{r.notes}</div>}
+                  {r.notes && <div className="truncate text-xs text-muted-foreground">{r.notes}</div>}
                 </div>
                 {r.status !== "Ready" ? (
                   <div className="flex gap-1">
                     {r.status === "Queued" && (
-                      <SmallBtn onClick={() => mark(t.name, r.name, "Preparing")} label="Start" />
+                      <Button variant="outline" size="sm" onClick={() => mark(t.name, r.name, "Preparing")}>
+                        Start
+                      </Button>
                     )}
-                    <SmallBtn onClick={() => mark(t.name, r.name, "Ready")} label="Ready" solid />
+                    <Button size="sm" onClick={() => mark(t.name, r.name, "Ready")}>
+                      Ready
+                    </Button>
                   </div>
                 ) : (
-                  <span className="text-xs uppercase tracking-wider text-free">Ready</span>
+                  <Badge variant="success">Ready</Badge>
                 )}
               </div>
             ))}
+          </CardContent>
+          <div className="flex items-center justify-between px-4 pb-3">
+            <Badge variant="outline">{t.kitchen_station}</Badge>
+            <span className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.status}</span>
           </div>
-          <div className="px-3 pb-2 text-right text-[11px] uppercase tracking-wider text-dim">
-            {t.kitchen_station} · {t.status}
-          </div>
-        </div>
+        </Card>
       ))}
     </div>
   );
 }
-
-const SmallBtn = ({ label, onClick, solid }) => (
-  <button onClick={onClick}
-    className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-      solid ? "bg-free text-ink" : "border border-line text-dim"}`}
-    style={{ minHeight: 32 }}>
-    {label}
-  </button>
-);

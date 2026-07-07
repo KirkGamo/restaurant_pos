@@ -1,8 +1,17 @@
 import React, { useMemo, useState } from "react";
+import { ArrowLeft, Flame, Minus, Plus } from "lucide-react";
 import { api } from "../api.js";
+import { cn } from "../lib/utils.js";
+import { Button } from "../components/ui/button.jsx";
+import { Badge } from "../components/ui/badge.jsx";
+import { Input } from "../components/ui/input.jsx";
+import { Dialog, DialogTitle } from "../components/ui/dialog.jsx";
 
-export default function OrderView({ order, menu, currency, printKot, printReceipt, onOrderChange, onDone, onError }) {
-  // fired lines are locked; pending lines are the editable cart
+export default function OrderView({
+  order, menu, categories, currency,
+  printKot, printReceipt,
+  onOrderChange, onDone, onError,
+}) {
   const fired = order.items.filter((r) => r.kot_status !== "Pending");
   const [cart, setCart] = useState(
     order.items
@@ -13,13 +22,23 @@ export default function OrderView({ order, menu, currency, printKot, printReceip
       }))
   );
   const [search, setSearch] = useState("");
+  const [cat, setCat] = useState("All");
   const [paying, setPaying] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const filteredMenu = useMemo(
-    () => menu.filter((m) => m.item_name?.toLowerCase().includes(search.toLowerCase())),
-    [menu, search]
+  const hasUncategorized = useMemo(() => menu.some((m) => !m.category), [menu]);
+  const pills = useMemo(
+    () => ["All", ...categories, ...(hasUncategorized ? ["Other"] : [])],
+    [categories, hasUncategorized]
   );
+
+  const filteredMenu = useMemo(() => {
+    const q = search.toLowerCase();
+    return menu.filter((m) => {
+      const inCat = cat === "All" || (m.category || "Other") === cat;
+      return inCat && m.item_name?.toLowerCase().includes(q);
+    });
+  }, [menu, search, cat]);
 
   const firedTotal = fired.reduce((s, r) => s + r.amount, 0);
   const cartTotal = cart.reduce((s, r) => s + r.qty * r.rate, 0);
@@ -63,110 +82,135 @@ export default function OrderView({ order, menu, currency, printKot, printReceip
   return (
     <div className="flex h-full">
       {/* menu */}
-      <div className="flex min-w-0 flex-1 flex-col border-r border-line">
-        <div className="p-3">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search menu…"
-            className="w-full rounded-lg border border-line bg-panel px-3 py-2.5 text-paper placeholder-dim outline-none focus:border-flame"
-          />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="space-y-3 border-b border-border bg-card p-3">
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search menu…" />
+          <div className="flex gap-2 overflow-x-auto pb-0.5">
+            {pills.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCat(c)}
+                className={cn(
+                  "shrink-0 rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
+                  cat === c
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="grid flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto px-3 pb-3 sm:grid-cols-3 xl:grid-cols-4">
+
+        <div className="grid flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto p-3 sm:grid-cols-3 xl:grid-cols-4">
           {filteredMenu.map((m) => (
             <button
               key={m.item_code}
               onClick={() => addItem(m)}
-              className="flex flex-col rounded-xl border border-line bg-panel p-3 text-left hover:border-flame/60 active:scale-[.98]"
+              className="flex flex-col rounded-xl border border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-primary/50 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="text-sm font-medium leading-tight">{m.item_name}</span>
-              <span className="num mt-auto pt-2 text-flame">{fmt(m.rate)}</span>
+              {m.category && (
+                <span className="mt-0.5 text-[11px] text-muted-foreground">{m.category}</span>
+              )}
+              <span className="num mt-auto pt-2 text-sm font-semibold text-primary">{fmt(m.rate)}</span>
             </button>
           ))}
           {!filteredMenu.length && (
-            <div className="col-span-full py-10 text-center text-dim">
-              No menu items. Add rows to an enabled Restaurant Menu in the Desk.
+            <div className="col-span-full py-10 text-center text-sm text-muted-foreground">
+              {menu.length
+                ? "Nothing matches this search / category."
+                : "No menu items. Add rows to an enabled Restaurant Menu in the Desk."}
             </div>
           )}
         </div>
       </div>
 
       {/* ticket */}
-      <div className="flex w-[380px] shrink-0 flex-col bg-panel">
-        <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
+      <div className="flex w-[380px] shrink-0 flex-col border-l border-border bg-card">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div>
             <div className="font-semibold">Table {order.table?.replace("TBL-", "")}</div>
-            <div className="num text-xs text-dim">{order.name}</div>
+            <div className="num text-xs text-muted-foreground">{order.name}</div>
           </div>
-          <button className="text-sm text-dim underline" onClick={onDone}>Back to floor</button>
+          <Button variant="ghost" size="sm" onClick={onDone}>
+            <ArrowLeft size={14} /> Floor
+          </Button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-1">
           {fired.map((r) => (
-            <Line key={r.name} name={r.item_name} qty={r.qty} amount={fmt(r.amount)}
-              tag={r.kot_status} locked />
+            <Line key={r.name} name={r.item_name} qty={r.qty} amount={fmt(r.amount)} tag={r.kot_status} locked />
           ))}
           {cart.map((r, i) => (
             <Line key={i} name={r.item_name} qty={r.qty} amount={fmt(r.qty * r.rate)}
               onMinus={() => bumpQty(i, -1)} onPlus={() => bumpQty(i, 1)} />
           ))}
           {!fired.length && !cart.length && (
-            <div className="py-10 text-center text-sm text-dim">Tap menu items to start the order.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              Tap menu items to start the order.
+            </div>
           )}
         </div>
 
-        <div className="border-t border-line p-4">
+        <div className="border-t border-border p-4">
           <div className="mb-3 flex justify-between text-lg font-semibold">
-            <span>Total</span><span className="num">{fmt(grandTotal)}</span>
+            <span>Total</span>
+            <span className="num">{fmt(grandTotal)}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <button
-              disabled={!cart.length || busy}
-              onClick={fire}
-              className="rounded-lg bg-flame py-3 font-semibold text-ink disabled:opacity-40"
-            >
-              Fire to kitchen
-            </button>
-            <button
+            <Button disabled={!cart.length || busy} onClick={fire}>
+              <Flame size={15} /> Fire
+            </Button>
+            <Button
+              variant="outline"
+              className="border-primary text-primary hover:bg-primary/10"
               disabled={grandTotal <= 0 || busy}
               onClick={() => setPaying(true)}
-              className="rounded-lg border border-flame py-3 font-semibold text-flame disabled:opacity-40"
             >
               Settle {fmt(grandTotal)}
-            </button>
+            </Button>
           </div>
-          <button
+          <Button
+            variant="destructive"
+            size="sm"
+            className="mt-2 w-full"
             disabled={busy}
             onClick={() => run(async () => { await api.cancelOrder(order.name); onDone(); })}
-            className="mt-2 w-full py-2 text-sm text-dim underline"
           >
             Cancel order
-          </button>
+          </Button>
         </div>
       </div>
 
-      {paying && (
-        <PayModal total={grandTotal} fmt={fmt} busy={busy}
-          onClose={() => setPaying(false)} onConfirm={settle} />
-      )}
+      <PayModal
+        open={paying}
+        total={grandTotal}
+        fmt={fmt}
+        busy={busy}
+        onClose={() => setPaying(false)}
+        onConfirm={settle}
+      />
     </div>
   );
 }
 
 function Line({ name, qty, amount, tag, locked, onMinus, onPlus }) {
+  const tagVariant = tag === "Ready" ? "success" : tag === "Fired" ? "warning" : "default";
   return (
-    <div className="flex items-center gap-2 border-b border-line/50 py-2">
+    <div className="flex items-center gap-2 border-b border-border/60 py-2 last:border-0">
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm">{name}</div>
-        {tag && <div className="text-[11px] uppercase tracking-wider text-dim">{tag}</div>}
+        {tag && <Badge variant={tagVariant} className="mt-0.5">{tag}</Badge>}
       </div>
       {locked ? (
-        <span className="num text-sm text-dim">×{qty}</span>
+        <span className="num text-sm text-muted-foreground">×{qty}</span>
       ) : (
         <div className="flex items-center gap-1">
-          <QtyBtn label="−" onClick={onMinus} />
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={onMinus}><Minus size={13} /></Button>
           <span className="num w-6 text-center text-sm">{qty}</span>
-          <QtyBtn label="+" onClick={onPlus} />
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={onPlus}><Plus size={13} /></Button>
         </div>
       )}
       <span className="num w-20 text-right text-sm">{amount}</span>
@@ -174,63 +218,61 @@ function Line({ name, qty, amount, tag, locked, onMinus, onPlus }) {
   );
 }
 
-const QtyBtn = ({ label, onClick }) => (
-  <button onClick={onClick}
-    className="h-8 w-8 rounded-md border border-line text-paper hover:border-flame"
-    style={{ minHeight: 32 }}>
-    {label}
-  </button>
-);
+function PayModal({ open, total, fmt, busy, onClose, onConfirm }) {
+  const [mode, setMode] = useState("Cash");
+  const [amount, setAmount] = useState("");
+  const value = amount === "" ? total : Number(amount);
+  const change = value - total;
+
+  return (
+    <Dialog open={open} onClose={onClose}>
+      <DialogTitle>Settle order</DialogTitle>
+      <div className="mb-3 flex gap-2">
+        {["Cash", "Credit Card", "Bank Draft"].map((m) => (
+          <button
+            key={m}
+            onClick={() => setMode(m)}
+            className={cn(
+              "flex-1 rounded-lg border px-2 py-2 text-sm transition-colors",
+              mode === m ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
+            )}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Amount tendered
+      </label>
+      <Input
+        type="number"
+        inputMode="decimal"
+        placeholder={total.toFixed(2)}
+        value={amount}
+        onChange={(e) => setAmount(e.target.value)}
+        className="num mb-2 h-14 text-2xl"
+      />
+      <div className="mb-4 flex justify-between text-sm text-muted-foreground">
+        <span>Due {fmt(total)}</span>
+        <span className={change < 0 ? "text-destructive" : "text-free"}>
+          {change < 0 ? `Short ${fmt(-change)}` : `Change ${fmt(change)}`}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="outline" onClick={onClose}>Back</Button>
+        <Button disabled={busy || change < 0} onClick={() => onConfirm([{ mode_of_payment: mode, amount: value }])}>
+          Confirm payment
+        </Button>
+      </div>
+    </Dialog>
+  );
+}
 
 function printDoc(doctype, name, format) {
   const params = new URLSearchParams({
-    doctype,
-    name,
-    format,
+    doctype, name, format,
     no_letterhead: "1",
     trigger_print: "1",
   });
   window.open(`/printview?${params}`, "_blank", "width=420,height=600");
-}
-
-function PayModal({ total, fmt, busy, onClose, onConfirm }) {
-  const [mode, setMode] = useState("Cash");
-  const [amount, setAmount] = useState(total.toFixed(2));
-  const change = Number(amount || 0) - total;
-
-  return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-ink/80 p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-panel p-5">
-        <h2 className="mb-4 text-lg font-semibold">Settle order</h2>
-        <div className="mb-3 flex gap-2">
-          {["Cash", "Credit Card", "Bank Draft"].map((m) => (
-            <button key={m} onClick={() => setMode(m)}
-              className={`flex-1 rounded-lg border px-2 py-2 text-sm ${
-                mode === m ? "border-flame text-flame" : "border-line text-dim"}`}>
-              {m}
-            </button>
-          ))}
-        </div>
-        <label className="mb-1 block text-xs uppercase tracking-wider text-dim">Amount tendered</label>
-        <input type="number" inputMode="decimal" value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="num mb-2 w-full rounded-lg border border-line bg-ink px-3 py-3 text-xl outline-none focus:border-flame" />
-        <div className="mb-4 flex justify-between text-sm text-dim">
-          <span>Due {fmt(total)}</span>
-          <span className={change < 0 ? "text-busy" : "text-free"}>
-            {change < 0 ? `Short ${fmt(-change)}` : `Change ${fmt(change)}`}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button onClick={onClose} className="rounded-lg border border-line py-3 text-dim">Back</button>
-          <button
-            disabled={busy || change < 0}
-            onClick={() => onConfirm([{ mode_of_payment: mode, amount: Number(amount) }])}
-            className="rounded-lg bg-flame py-3 font-semibold text-ink disabled:opacity-40">
-            Confirm payment
-          </button>
-        </div>
-      </div>
-    </div>
-  );
 }

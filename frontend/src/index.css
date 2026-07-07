@@ -1,28 +1,75 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #101418;        /* app background — smoked charcoal */
-  --color-panel: #1a2027;      /* raised surfaces */
-  --color-line: #2b333d;       /* hairline borders */
-  --color-paper: #e8e4da;      /* primary text — ticket-paper white */
-  --color-dim: #8b94a0;        /* secondary text */
-  --color-flame: #f0a030;      /* accent — pass-lamp amber */
-  --color-free: #3f9e6e;       /* table available */
-  --color-busy: #d1633c;       /* table occupied */
-  --color-hold: #6b7fd7;       /* reserved / billed */
-  --font-num: "SF Mono", "Cascadia Mono", ui-monospace, monospace;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* shadcn-style token system, tuned to the Affiliate Admin reference:
+   neutral surfaces, hairline borders, emerald accent, light + dark. */
+:root {
+  --background: #f7f8f9;
+  --foreground: #101418;
+  --card: #ffffff;
+  --card-foreground: #101418;
+  --muted: #f0f2f4;
+  --muted-foreground: #64707d;
+  --border: #e5e8eb;
+  --input: #e5e8eb;
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  --destructive: #dc2626;
+  --ring: #10b981;
+
+  /* table + ticket status */
+  --free: #10b981;
+  --busy: #f59e0b;
+  --hold: #6366f1;
+}
+
+.dark {
+  --background: #0c0f11;
+  --foreground: #f2f4f5;
+  --card: #14181b;
+  --card-foreground: #f2f4f5;
+  --muted: #1b2024;
+  --muted-foreground: #98a2ad;
+  --border: #262c31;
+  --input: #262c31;
+  --primary: #34d399;
+  --primary-foreground: #06281c;
+  --destructive: #f87171;
+  --ring: #34d399;
+
+  --free: #34d399;
+  --busy: #fbbf24;
+  --hold: #818cf8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-free: var(--free);
+  --color-busy: var(--busy);
+  --color-hold: var(--hold);
+  --font-num: ui-monospace, "Cascadia Mono", "SF Mono", monospace;
 }
 
 html, body, #root { height: 100%; }
 body {
-  @apply bg-ink text-paper antialiased select-none;
-  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  @apply bg-background text-foreground antialiased select-none;
+  font-family: -apple-system, "Segoe UI", Roboto, "Inter", sans-serif;
 }
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
-/* generous tap targets everywhere */
-button { min-height: 44px; touch-action: manipulation; }
-button:focus-visible { outline: 2px solid var(--color-flame); outline-offset: 2px; }
+button { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

@@ -8,6 +8,7 @@
   "item_name",
   "rate",
   "course",
+  "category",
   "kitchen_station",
   "available"
  ],
@@ -40,6 +41,13 @@
    "fieldtype": "Select",
    "label": "Course",
    "options": "\nStarter\nMain\nDessert\nDrinks",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Link",
+   "label": "Category",
+   "options": "Menu Category",
    "in_list_view": 1
   },
   {

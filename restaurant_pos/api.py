@@ -38,6 +38,7 @@ def get_pos_context():
 				"item_name": row.item_name,
 				"rate": row.rate,
 				"course": row.course,
+				"category": row.category,
 				"kitchen_station": row.kitchen_station,
 			}
 			for row in menu.items
@@ -48,6 +49,9 @@ def get_pos_context():
 		"floors": floors,
 		"tables": tables,
 		"menu": menu_items,
+		"categories": frappe.get_all(
+			"Menu Category", order_by="display_order asc, name asc", pluck="name"
+		),
 		"settings": {
 			"currency": frappe.defaults.get_global_default("currency"),
 			"invoice_mode": settings.invoice_mode,
