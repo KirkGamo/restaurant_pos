@@ -52,6 +52,7 @@ def get_pos_context():
 			"currency": frappe.defaults.get_global_default("currency"),
 			"invoice_mode": settings.invoice_mode,
 			"print_kot_on_fire": settings.print_kot_on_fire,
+			"print_receipt_on_settle": settings.print_receipt_on_settle,
 		},
 		"site": frappe.local.site,
 		"user": frappe.session.user,

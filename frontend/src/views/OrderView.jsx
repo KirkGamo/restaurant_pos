@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { api } from "../api.js";
 
-export default function OrderView({ order, menu, currency, printKot, onOrderChange, onDone, onError }) {
+export default function OrderView({ order, menu, currency, printKot, printReceipt, onOrderChange, onDone, onError }) {
   // fired lines are locked; pending lines are the editable cart
   const fired = order.items.filter((r) => r.kot_status !== "Pending");
   const [cart, setCart] = useState(
@@ -47,7 +47,7 @@ export default function OrderView({ order, menu, currency, printKot, onOrderChan
     run(async () => {
       await persistCart();
       const { order: updated, tickets } = await api.fireKot(order.name);
-      if (printKot) tickets.forEach(printTicket);
+      if (printKot) tickets.forEach((t) => printDoc("KOT Ticket", t, "KOT Thermal"));
       onOrderChange(updated);
       setCart([]);
     });
@@ -56,6 +56,7 @@ export default function OrderView({ order, menu, currency, printKot, onOrderChan
     run(async () => {
       if (cart.length) await persistCart();
       await api.settle(order.name, payments);
+      if (printReceipt) printDoc("Restaurant Order", order.name, "Receipt Thermal");
       onDone();
     });
 
@@ -181,11 +182,11 @@ const QtyBtn = ({ label, onClick }) => (
   </button>
 );
 
-function printTicket(name) {
+function printDoc(doctype, name, format) {
   const params = new URLSearchParams({
-    doctype: "KOT Ticket",
+    doctype,
     name,
-    format: "KOT Thermal",
+    format,
     no_letterhead: "1",
     trigger_print: "1",
   });

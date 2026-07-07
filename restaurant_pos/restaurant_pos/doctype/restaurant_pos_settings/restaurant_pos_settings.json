@@ -10,7 +10,10 @@
   "pos_profile",
   "taxes_and_charges",
   "update_stock",
-  "print_kot_on_fire"
+  "print_kot_on_fire",
+  "print_receipt_on_settle",
+  "receipt_header",
+  "receipt_footer"
  ],
  "fields": [
   {
@@ -59,6 +62,24 @@
    "fieldname": "print_kot_on_fire",
    "fieldtype": "Check",
    "label": "Print KOT on Fire"
+  },
+  {
+   "default": "0",
+   "fieldname": "print_receipt_on_settle",
+   "fieldtype": "Check",
+   "label": "Print Receipt on Settle"
+  },
+  {
+   "description": "Shown at the top of receipts. Line breaks are kept.",
+   "fieldname": "receipt_header",
+   "fieldtype": "Small Text",
+   "label": "Receipt Header"
+  },
+  {
+   "description": "Shown at the bottom of receipts, e.g. thank-you note, TIN.",
+   "fieldname": "receipt_footer",
+   "fieldtype": "Small Text",
+   "label": "Receipt Footer"
   }
  ],
  "index_web_pages_for_search": 0,
