@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
 
-const POLL_MS = 5000;
+const POLL_MS = 30000; // safety net; realtime events drive updates
 
-export default function KitchenView({ onError }) {
+export default function KitchenView({ rt, onError }) {
   const [tickets, setTickets] = useState([]);
 
   useEffect(() => {
@@ -12,8 +12,11 @@ export default function KitchenView({ onError }) {
       api.openTickets().then((t) => alive && setTickets(t)).catch((e) => onError(e.message));
     load();
     const id = setInterval(load, POLL_MS);
-    return () => { alive = false; clearInterval(id); };
-  }, [onError]);
+    const unsub = rt?.on((data) => {
+      if (data.kind === "kot" || data.kind === "order") load();
+    });
+    return () => { alive = false; clearInterval(id); unsub?.(); };
+  }, [rt, onError]);
 
   const mark = async (ticket, row, status) => {
     try {

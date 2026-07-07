@@ -53,6 +53,7 @@ def get_pos_context():
 			"invoice_mode": settings.invoice_mode,
 			"print_kot_on_fire": settings.print_kot_on_fire,
 		},
+		"site": frappe.local.site,
 		"user": frappe.session.user,
 	}
 

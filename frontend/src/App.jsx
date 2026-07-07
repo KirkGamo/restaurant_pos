@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import FloorView from "./views/FloorView.jsx";
 import OrderView from "./views/OrderView.jsx";
 import KitchenView from "./views/KitchenView.jsx";
 import ShiftBar from "./components/ShiftBar.jsx"; 
+import { createRealtime } from "./realtime.js";
 
 export default function App() {
   const [ctx, setCtx] = useState(null);
@@ -19,6 +20,24 @@ export default function App() {
       setError(e.message);
     }
   }, []);
+
+  const rtRef = useRef(null);
+
+  useEffect(() => {
+    if (!ctx?.site || rtRef.current) return;
+    rtRef.current = createRealtime(ctx.site);
+    return () => rtRef.current?.close();
+  }, [ctx?.site]);
+
+  useEffect(() => {
+    if (!rtRef.current) return;
+    return rtRef.current.on((data) => {
+      if (view === "floor" && (data.kind === "table" || data.kind === "order")) refresh();
+      if (view === "order" && order && (data.kind === "kot" || data.kind === "order")) {
+        api.getOrder(order.name).then(setOrder).catch(() => {});
+      }
+    });
+  }, [view, order, refresh, ctx?.site]);
 
   useEffect(() => {
     refresh();
@@ -77,7 +96,7 @@ export default function App() {
             onError={setError}
           />
         )}
-        {view === "kitchen" && <KitchenView onError={setError} />}
+        {view === "kitchen" && <KitchenView rt={rtRef.current} onError={setError} />}
       </main>
     </div>
   );
